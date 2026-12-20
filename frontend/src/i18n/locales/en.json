@@ -1628,5 +1628,6 @@
   "With ISRC": "With ISRC",
   "of cached tracks matched": "of cached tracks matched",
   "{{enabled, number}} of {{total, number}} on": "{{enabled, number}} of {{total, number}} on",
-  "{{matched, number}} of {{total, number}} cached tracks matched": "{{matched, number}} of {{total, number}} cached tracks matched"
+  "{{matched, number}} of {{total, number}} cached tracks matched": "{{matched, number}} of {{total, number}} cached tracks matched",
+  "last synced {{when}}": "last synced {{when}}"
 }

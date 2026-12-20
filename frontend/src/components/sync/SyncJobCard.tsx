@@ -8,7 +8,8 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { Spinner } from '@/components/ui/Spinner'
 import { Toggle } from '@/components/ui/Toggle'
 import { cn } from '@/lib/cn'
-import { describeInterval } from '@/lib/format'
+import { useNow } from '@/hooks/useNow'
+import { describeInterval, formatLastSynced } from '@/lib/format'
 import { buildSyncSummaryRows } from '@/lib/syncSummary'
 import type { Account, SyncJob, SyncProgress } from '@/types'
 
@@ -35,6 +36,8 @@ interface Props {
   pending: 'pause' | 'stop' | null
   /** Where the running pass is per service, per `jobs[].progress`. */
   progress: SyncProgress[]
+  /** Start time of its last completed sync, per `jobs[].last_synced_at`. */
+  lastSyncedAt: number | null
   onEdit: () => void
   onChanged: () => void
 }
@@ -45,8 +48,9 @@ interface Props {
  * (matching AccountCard's pattern) — the wizard (via Edit) is the only
  * place the job's actual config fields are changed; this card is for
  * at-a-glance management. */
-export function SyncJobCard({ job, peers, running, queued, paused, pending, progress, onEdit, onChanged }: Props) {
+export function SyncJobCard({ job, peers, running, queued, paused, pending, progress, lastSyncedAt, onEdit, onChanged }: Props) {
   useTranslation()
+  const now = useNow()
   const [togglingEnabled, setTogglingEnabled] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
@@ -117,6 +121,7 @@ export function SyncJobCard({ job, peers, running, queued, paused, pending, prog
           <p className="mt-1 text-[13px] leading-relaxed text-text-2">{summary}</p>
           <p className="mt-1.5 font-mono text-[10.5px] tracking-wide text-text-3">
             {job.enabled ? t("every {{describeInterval}}", { describeInterval: describeInterval(job.interval) }) : t("manual only")}
+            {lastSyncedAt !== null && ` · ${t("last synced {{when}}", { when: formatLastSynced(lastSyncedAt, now) })}`}
           </p>
         </div>
         <Toggle

@@ -1628,5 +1628,6 @@
   "With ISRC": "ISRC সহ",
   "of cached tracks matched": "ক্যাশ করা ট্র্যাকের মিল হয়েছে",
   "{{enabled, number}} of {{total, number}} on": "{{total, number}}-এর মধ্যে {{enabled, number}} চালু",
-  "{{matched, number}} of {{total, number}} cached tracks matched": "ক্যাশ করা {{total, number}}টি ট্র্যাকের মধ্যে {{matched, number}}টি মিলেছে"
+  "{{matched, number}} of {{total, number}} cached tracks matched": "ক্যাশ করা {{total, number}}টি ট্র্যাকের মধ্যে {{matched, number}}টি মিলেছে",
+  "last synced {{when}}": "সর্বশেষ সিঙ্ক {{when}}"
 }

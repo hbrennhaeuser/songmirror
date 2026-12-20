@@ -1772,5 +1772,6 @@
   "With ISRC": "مع ISRC",
   "of cached tracks matched": "من المقاطع المخزنة مؤقتًا متطابقة",
   "{{enabled, number}} of {{total, number}} on": "{{enabled, number}} من {{total, number}} مفعّلة",
-  "{{matched, number}} of {{total, number}} cached tracks matched": "تطابق {{matched, number}} من {{total, number}} مقطعًا مخزنًا مؤقتًا"
+  "{{matched, number}} of {{total, number}} cached tracks matched": "تطابق {{matched, number}} من {{total, number}} مقطعًا مخزنًا مؤقتًا",
+  "last synced {{when}}": "آخر مزامنة {{when}}"
 }

@@ -280,6 +280,8 @@ export interface SyncJobStatus {
   /** While running, a pause/stop requested but not yet in effect (it halts at the
    * next checkpoint) — drives the "Pausing…" / "Stopping…" label. */
   pending: 'pause' | 'stop' | null
+  /** Start time (epoch seconds) of the last executing pass that completed, since the server started. */
+  last_synced_at: number | null
   /** One entry per service being synced while the job runs; empty otherwise. */
   progress: SyncProgress[]
   next_run_at: number | null

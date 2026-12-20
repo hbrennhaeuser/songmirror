@@ -1628,5 +1628,6 @@
   "With ISRC": "ISRC 있음",
   "of cached tracks matched": "캐시된 트랙 중 일치 비율",
   "{{enabled, number}} of {{total, number}} on": "{{total, number}}개 중 {{enabled, number}}개 켜짐",
-  "{{matched, number}} of {{total, number}} cached tracks matched": "캐시된 트랙 {{total, number}}개 중 {{matched, number}}개 일치"
+  "{{matched, number}} of {{total, number}} cached tracks matched": "캐시된 트랙 {{total, number}}개 중 {{matched, number}}개 일치",
+  "last synced {{when}}": "마지막 동기화 {{when}}"
 }

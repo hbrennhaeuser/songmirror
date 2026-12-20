@@ -1628,5 +1628,6 @@
   "With ISRC": "含 ISRC",
   "of cached tracks matched": "已匹配的缓存曲目占比",
   "{{enabled, number}} of {{total, number}} on": "共 {{total, number}} 项，已开启 {{enabled, number}} 项",
-  "{{matched, number}} of {{total, number}} cached tracks matched": "缓存曲目 {{total, number}} 首中已匹配 {{matched, number}} 首"
+  "{{matched, number}} of {{total, number}} cached tracks matched": "缓存曲目 {{total, number}} 首中已匹配 {{matched, number}} 首",
+  "last synced {{when}}": "上次同步 {{when}}"
 }

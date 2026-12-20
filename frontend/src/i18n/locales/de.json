@@ -1628,5 +1628,6 @@
   "With ISRC": "Mit ISRC",
   "of cached tracks matched": "der zwischengespeicherten Titel abgeglichen",
   "{{enabled, number}} of {{total, number}} on": "{{enabled, number}} von {{total, number}} aktiv",
-  "{{matched, number}} of {{total, number}} cached tracks matched": "{{matched, number}} von {{total, number}} zwischengespeicherten Titeln abgeglichen"
+  "{{matched, number}} of {{total, number}} cached tracks matched": "{{matched, number}} von {{total, number}} zwischengespeicherten Titeln abgeglichen",
+  "last synced {{when}}": "zuletzt synchronisiert {{when}}"
 }

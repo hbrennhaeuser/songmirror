@@ -93,6 +93,18 @@ export function formatClockTime(epochSeconds: number): string {
   })
 }
 
+/** When something last happened. Within the past day: the clock time with a
+ * relative hint ("2:32 PM (3 hours ago)"); older: the full date and time. */
+export function formatLastSynced(epochSeconds: number, nowMs: number = Date.now()): string {
+  const seconds = Math.max(0, Math.round(nowMs / 1000 - epochSeconds))
+  if (seconds >= 86400) return formatDateTime(epochSeconds * 1000, { dateStyle: 'medium', timeStyle: 'short' })
+  const relative = new Intl.RelativeTimeFormat(locale(), { numeric: 'auto' })
+  const ago = seconds < 60 ? relative.format(0, 'second')
+    : seconds < 3600 ? relative.format(-Math.floor(seconds / 60), 'minute')
+      : relative.format(-Math.floor(seconds / 3600), 'hour')
+  return `${formatClockTime(epochSeconds)} (${ago})`
+}
+
 /** Formats the time remaining until a future Unix-epoch-seconds timestamp as
  * a compact countdown, e.g. "5h 12m", "42m". `nowMs` is injectable so a
  * caller can drive re-renders off its own ticking clock (see useNow). */

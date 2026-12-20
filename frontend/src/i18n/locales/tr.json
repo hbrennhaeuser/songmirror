@@ -1628,5 +1628,6 @@
   "With ISRC": "ISRC ile",
   "of cached tracks matched": "önbellekteki parçaların eşleşen payı",
   "{{enabled, number}} of {{total, number}} on": "{{enabled, number}} / {{total, number}} açık",
-  "{{matched, number}} of {{total, number}} cached tracks matched": "Önbellekteki {{total, number}} parçanın {{matched, number}} tanesi eşleşti"
+  "{{matched, number}} of {{total, number}} cached tracks matched": "Önbellekteki {{total, number}} parçanın {{matched, number}} tanesi eşleşti",
+  "last synced {{when}}": "son senkronizasyon {{when}}"
 }

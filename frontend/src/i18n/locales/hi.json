@@ -1628,5 +1628,6 @@
   "With ISRC": "ISRC सहित",
   "of cached tracks matched": "कैश किए गए ट्रैक का मिलान हुआ",
   "{{enabled, number}} of {{total, number}} on": "{{total, number}} में से {{enabled, number}} चालू",
-  "{{matched, number}} of {{total, number}} cached tracks matched": "कैश किए गए {{total, number}} ट्रैक में से {{matched, number}} का मिलान हुआ"
+  "{{matched, number}} of {{total, number}} cached tracks matched": "कैश किए गए {{total, number}} ट्रैक में से {{matched, number}} का मिलान हुआ",
+  "last synced {{when}}": "अंतिम सिंक {{when}}"
 }

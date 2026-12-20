@@ -1664,5 +1664,6 @@
   "With ISRC": "Con ISRC",
   "of cached tracks matched": "dei brani in cache corrispondenti",
   "{{enabled, number}} of {{total, number}} on": "{{enabled, number}} di {{total, number}} attive",
-  "{{matched, number}} of {{total, number}} cached tracks matched": "{{matched, number}} di {{total, number}} brani in cache corrispondenti"
+  "{{matched, number}} of {{total, number}} cached tracks matched": "{{matched, number}} di {{total, number}} brani in cache corrispondenti",
+  "last synced {{when}}": "ultima sincronizzazione {{when}}"
 }

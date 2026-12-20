@@ -1628,5 +1628,6 @@
   "With ISRC": "ISRCあり",
   "of cached tracks matched": "キャッシュ済みトラックの一致率",
   "{{enabled, number}} of {{total, number}} on": "{{total, number}}件中{{enabled, number}}件オン",
-  "{{matched, number}} of {{total, number}} cached tracks matched": "キャッシュ済みトラック{{total, number}}件中{{matched, number}}件が一致"
+  "{{matched, number}} of {{total, number}} cached tracks matched": "キャッシュ済みトラック{{total, number}}件中{{matched, number}}件が一致",
+  "last synced {{when}}": "最終同期 {{when}}"
 }
