@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import {
   LuArrowLeftRight,
+  LuChartColumn,
   LuGithub,
   LuHistory,
   LuLayoutDashboard,
@@ -34,6 +35,7 @@ const NAV_ITEMS: Array<{ to: string; label: string; end: boolean; icon: IconType
   { to: '/transfers', get label() { return t("Transfers") }, end: false, icon: LuArrowLeftRight },
   { to: '/activity', get label() { return t("Activity") }, end: false, icon: LuHistory },
   { to: '/mappings', get label() { return t("Mappings") }, end: false, icon: LuMilestone },
+  { to: '/statistics', get label() { return t("Statistics") }, end: false, icon: LuChartColumn },
   { to: '/settings', get label() { return t("Settings") }, end: false, icon: LuSettings2 },
 ]
 

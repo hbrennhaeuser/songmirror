@@ -800,6 +800,45 @@ export interface ResolveCachePage {
 
 export type ResolveCacheKind = 'all' | 'manual' | 'unmatched' | 'original'
 
+/** One provider's row in GET /api/resolve-cache-stats. */
+export interface ResolveCacheProviderStats extends ResolveCacheProvider {
+  matched: number
+  /** Share of cached tracks with a match, 0 to 1; null while the cache is empty. */
+  match_rate: number | null
+  /** Exact ISRC lookups kept for this provider. */
+  isrc: number
+  /** Manual mappings whose id no longer validates. */
+  invalid: number
+  size_bytes: number
+  /** Cache file modification time, epoch seconds. */
+  modified: number | null
+}
+
+/** GET /api/resolve-cache-stats */
+export interface ResolveCacheStats {
+  providers: ResolveCacheProviderStats[]
+  totals: {
+    total: number
+    matched: number
+    unmatched: number
+    manual: number
+    isrc: number
+    invalid: number
+    size_bytes: number
+    match_rate: number | null
+  }
+  coverage: {
+    /** Distinct tracks matched on at least one service. */
+    tracks: number
+    /** Matched on two or more services. */
+    shared: number
+    /** Matched on every cached service. */
+    everywhere: number
+    /** Matched on exactly one service. */
+    single: number
+  }
+}
+
 export interface ClearUnmatchedResponse {
   removed: number
 }

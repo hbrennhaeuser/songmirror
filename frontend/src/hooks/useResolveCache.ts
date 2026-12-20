@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { api, errorMessage } from '../api'
 import type {
-  ResolveCacheEntry, ResolveCacheKind, ResolveCacheProvider,
+  ResolveCacheEntry, ResolveCacheKind, ResolveCacheProvider, ResolveCacheStats,
 } from '../types'
 
 /** Providers that have a resolve cache on disk, with their counts. */
@@ -24,6 +24,32 @@ export function useResolveCacheProviders() {
   }, [refresh])
 
   return { providers, error, refresh }
+}
+
+/** Cache-wide statistics; loaded only while the statistics view is open. */
+export function useResolveCacheStats(enabled: boolean) {
+  const [stats, setStats] = useState<ResolveCacheStats | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!enabled) return
+    let cancelled = false
+    api
+      .getResolveCacheStats()
+      .then((result) => {
+        if (cancelled) return
+        setStats(result)
+        setError(null)
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) setError(errorMessage(err))
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [enabled])
+
+  return { stats, error }
 }
 
 interface PageQuery {

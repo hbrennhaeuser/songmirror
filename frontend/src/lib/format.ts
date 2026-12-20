@@ -50,6 +50,18 @@ export function formatDuration(seconds: number | null | undefined): string | nul
   return `${compactUnit(m, 'minute')} ${compactUnit(rem, 'second', 2)}`
 }
 
+export function formatPercent(ratio: number): string {
+  return formatNumber(ratio, { style: 'percent', maximumFractionDigits: 0 })
+}
+
+/** Like formatDuration, but keeps a decimal for short spans so a 0.4s playlist
+ * does not read as "0s". */
+export function formatElapsed(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return ''
+  if (seconds >= 10) return formatDuration(seconds) ?? ''
+  return formatNumber(seconds, { style: 'unit', unit: 'second', unitDisplay: 'narrow', maximumFractionDigits: 1 })
+}
+
 /** Formats a schedule interval given in seconds as a friendly string, e.g.
  * 900 -> "15m", 3600 -> "1h", 90 -> "1m 30s". Inverse of the backend's
  * `parse_interval` (config.py). */

@@ -9,6 +9,7 @@ import Dashboard from './pages/Dashboard'
 import PlaylistCreation from './pages/PlaylistCreation'
 import Playlists from './pages/Playlists'
 import ResolveMappings from './pages/ResolveMappings'
+import Statistics from './pages/Statistics'
 import Settings from './pages/Settings'
 import Sync from './pages/Sync'
 import Transfers from './pages/Transfers'
@@ -29,6 +30,7 @@ export default function App() {
         <Route path="/imports" element={<Navigate to="/playlists/create/history" replace />} />
         <Route path="/create-playlist" element={<LegacyCreationRedirect />} />
         <Route path="/mappings" element={<ResolveMappings />} />
+        <Route path="/statistics" element={<Statistics />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

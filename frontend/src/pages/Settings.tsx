@@ -18,6 +18,7 @@ import { SettingsGroup } from '@/components/ui/SettingsGroup'
 import { TextField } from '@/components/ui/TextField'
 import { Toggle } from '@/components/ui/Toggle'
 import { useFeatureGuides } from '@/hooks/useFeatureGuides'
+import { useStatsForNerds } from '@/hooks/useStatsForNerds'
 import { useSettings } from '@/hooks/useSettings'
 import { modeLabel, setAppearance, useAppearance } from '@/lib/appearance'
 import { cn } from '@/lib/cn'
@@ -51,6 +52,7 @@ function settingsForm(settings: SettingsMap): SettingsMap {
 export default function Settings() {
   useTranslation()
   const [guidesVisible, setGuidesVisible] = useFeatureGuides()
+  const [statsForNerds, setStatsForNerds] = useStatsForNerds()
   const [params] = useSearchParams()
   const { appearance } = useAppearance()
   const section = ['appearance', 'backups', 'downloads'].includes(params.get('section') ?? '') ? params.get('section')! : 'general'
@@ -172,6 +174,12 @@ export default function Settings() {
           onChange={setGuidesVisible}
           label={t('Show feature guides')}
           description={t('Show quick guides and tour buttons on all feature pages.')}
+        />
+        <Toggle
+          checked={statsForNerds}
+          onChange={setStatsForNerds}
+          label={t('Stats for nerds')}
+          description={t('Show cache hits, searches and timing under each playlist and pass.')}
         />
         <p className="text-xs leading-relaxed text-text-3">
           {t("Applies instantly and is remembered on this device, separate from your account settings.")}

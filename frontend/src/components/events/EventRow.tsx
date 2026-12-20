@@ -14,6 +14,8 @@ import {
 import { cn } from '@/lib/cn'
 import { KIND_STYLES, serviceLogoId, tagDot, tagLabel, tagText } from '@/lib/constants'
 import { formatClock } from '@/lib/format'
+import { eventStats, passOutcome, passStats, statsParts } from '@/lib/passStats'
+import { useStatsForNerds } from '@/hooks/useStatsForNerds'
 import type { Account, EventKind, SyncEvent } from '@/types'
 
 import { ServiceLogo } from '../ui/ServiceLogo'
@@ -39,7 +41,12 @@ const EVENT_KIND_ICONS: Record<Exclude<EventKind, 'section'>, IconType> = {
 export function EventRow({ event, account, showActionLabel }: {
   event: SyncEvent; account?: Account; showActionLabel?: boolean
 }) {
+  const [nerd] = useStatsForNerds()
   const style = KIND_STYLES[event.kind]
+  const isPassEnd = event.kind === 'summary' && event.message.endsWith(': pass finished')
+  const outcome = isPassEnd ? passOutcome(event.data) : null
+  const stats = event.kind === 'summary' ? (isPassEnd ? passStats(event.data) : eventStats(event.data)) : null
+  const nerdParts = nerd && stats ? statsParts(stats) : []
   const brand = account?.provider ?? event.tag
   const label = account?.name ?? tagLabel(event.tag)
   const logoId = serviceLogoId(brand)
@@ -75,7 +82,13 @@ export function EventRow({ event, account, showActionLabel }: {
       </span>
       {/* `basis-full` forces the message onto its own line below the
           glyph/tag/clock on narrow screens; from `sm` up it sits inline. */}
-      <span className={cn('min-w-0 basis-full break-words sm:flex-1 sm:basis-0', style.text)}>{event.message}</span>
+      <span className={cn('min-w-0 basis-full break-words sm:flex-1 sm:basis-0', style.text)}>
+        {event.message}
+        {outcome && <span className="block font-mono text-xs text-text-2">{outcome}</span>}
+        {nerdParts.length > 0 && (
+          <span data-stats-for-nerds className="block font-mono text-xs text-text-3">{nerdParts.join(' · ')}</span>
+        )}
+      </span>
       <span
         data-service-tag
         className="inline-flex w-fit shrink-0 items-center gap-1.5 font-mono text-[11px] text-text-3"

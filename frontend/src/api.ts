@@ -31,6 +31,7 @@ import type {
   ResolveCacheKind,
   ResolveCachePage,
   ResolveCacheProvider,
+  ResolveCacheStats,
   ResolveConflictRequest,
   RunResponse,
   ScheduleRequest,
@@ -328,6 +329,7 @@ export const api = {
 
   // Resolve mappings (the per-provider match caches)
   getResolveCacheProviders: () => request<ResolveCacheProvider[]>('/api/resolve-cache'),
+  getResolveCacheStats: () => request<ResolveCacheStats>('/api/resolve-cache-stats'),
   getResolveCacheEntries: (
     provider: string,
     params: { q?: string; kind?: ResolveCacheKind; offset?: number; limit?: number },

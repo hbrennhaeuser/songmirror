@@ -1,6 +1,7 @@
 import { formatNumber } from '@/lib/format'
 import { t, useTranslation } from '@/i18n'
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 
 import { api, errorMessage } from '@/api'
 import { FeatureGuide } from '@/components/onboarding/FeatureGuide'
@@ -22,6 +23,8 @@ import type { ResolveCacheKind, ResolveCacheProvider } from '@/types'
 
 const PAGE_SIZE = 25
 
+const KINDS: ResolveCacheKind[] = ['all', 'manual', 'original', 'unmatched']
+
 const KIND_OPTIONS = [
   { value: 'all', get label() { return t("All") } },
   { value: 'manual', get label() { return t("Set by hand") } },
@@ -32,9 +35,14 @@ const KIND_OPTIONS = [
 export default function ResolveMappings() {
   useTranslation()
   const { providers, error: providersError, refresh: refreshProviders } = useResolveCacheProviders()
-  const [provider, setProvider] = useState('')
+  // The statistics page deep-links here with a service and filter preselected.
+  const [params] = useSearchParams()
+  const [provider, setProvider] = useState(params.get('provider') ?? '')
   const [search, setSearch] = useState('')
-  const [kind, setKind] = useState<ResolveCacheKind>('all')
+  const [kind, setKind] = useState<ResolveCacheKind>(() => {
+    const requested = params.get('kind') as ResolveCacheKind
+    return KINDS.includes(requested) ? requested : 'all'
+  })
   const [offset, setOffset] = useState(0)
   const [clearing, setClearing] = useState(false)
   const [clearError, setClearError] = useState<string | null>(null)
