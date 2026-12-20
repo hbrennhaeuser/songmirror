@@ -829,29 +829,58 @@ export interface ResolveCacheProviderStats extends ResolveCacheProvider {
   modified: number | null
 }
 
-/** GET /api/resolve-cache-stats */
-export interface ResolveCacheStats {
-  providers: ResolveCacheProviderStats[]
-  totals: {
-    total: number
-    matched: number
-    unmatched: number
-    manual: number
-    isrc: number
-    invalid: number
-    size_bytes: number
-    match_rate: number | null
+/** Resolve-cache totals across every service. */
+export interface ResolveCacheTotals {
+  total: number
+  matched: number
+  unmatched: number
+  manual: number
+  isrc: number
+  invalid: number
+  size_bytes: number
+  match_rate: number | null
+}
+
+/** What the song archive has seen on one service. */
+export interface LibraryStats {
+  songs: number
+  with_isrc: number
+  last_seen: string | null
+}
+
+export interface ProviderStatistics extends ResolveCacheProviderStats {
+  library: LibraryStats | null
+}
+
+/** GET /api/statistics */
+export interface AppStatistics {
+  general: {
+    accounts: number | null
+    syncs: { total: number; enabled: number }
+    /** Retained sync passes (see the activity history retention setting). */
+    runs: {
+      total: number
+      by_status: Record<string, number>
+      previews: number
+      /** Epoch seconds of the latest pass. */
+      last_at: number | null
+      last_status: string | null
+      last_7_days: number
+    }
+    library: { songs: number; with_isrc: number; services: number }
+    cache: ResolveCacheTotals
+    coverage: {
+      /** Distinct tracks matched on at least one service. */
+      tracks: number
+      /** Matched on two or more services. */
+      shared: number
+      /** Matched on every cached service. */
+      everywhere: number
+      /** Matched on exactly one service. */
+      single: number
+    }
   }
-  coverage: {
-    /** Distinct tracks matched on at least one service. */
-    tracks: number
-    /** Matched on two or more services. */
-    shared: number
-    /** Matched on every cached service. */
-    everywhere: number
-    /** Matched on exactly one service. */
-    single: number
-  }
+  providers: ProviderStatistics[]
 }
 
 export interface ClearUnmatchedResponse {

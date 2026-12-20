@@ -3,6 +3,7 @@ import { t } from '@/i18n'
 // production (FastAPI serves the built SPA); proxied through Vite in dev
 // (see vite.config.ts). No client-side base URL needed either way.
 import type {
+  AppStatistics,
   FolderPickerConfig,
   FolderListing,
   Account,
@@ -31,7 +32,6 @@ import type {
   ResolveCacheKind,
   ResolveCachePage,
   ResolveCacheProvider,
-  ResolveCacheStats,
   ResolveConflictRequest,
   RunResponse,
   ScheduleRequest,
@@ -329,7 +329,7 @@ export const api = {
 
   // Resolve mappings (the per-provider match caches)
   getResolveCacheProviders: () => request<ResolveCacheProvider[]>('/api/resolve-cache'),
-  getResolveCacheStats: () => request<ResolveCacheStats>('/api/resolve-cache-stats'),
+  getStatistics: () => request<AppStatistics>('/api/statistics'),
   getResolveCacheEntries: (
     provider: string,
     params: { q?: string; kind?: ResolveCacheKind; offset?: number; limit?: number },
