@@ -153,6 +153,63 @@ class ResolveCacheStore:
             out.append(row)
         return out
 
+    def stats(self):
+        """Cache-wide numbers: per-provider match quality and size, plus how many
+        tracks more than one provider can already resolve."""
+        providers, matched_by = [], {}
+        for row in self.providers():
+            provider_id = row["id"]
+            path = self._path(provider_id)
+            cache = self._cache(provider_id, path)
+            original_hits = _original_hits(cache)
+            matched = {key for key, value in cache["search"].items() if value} | original_hits.keys()
+            for key in matched:
+                matched_by.setdefault(key, set()).add(provider_id)
+            invalid = 0
+            for key in cache["manual"]:
+                if cache["search"].get(key):
+                    try:
+                        normalize_track_reference(self._provider(provider_id), cache["search"][key])
+                    except ValueError:
+                        invalid += 1
+            try:
+                info = os.stat(path)
+                size, modified = info.st_size, info.st_mtime
+            except OSError:
+                size, modified = 0, None
+            providers.append({
+                **row,
+                "matched": len(matched),
+                "match_rate": round(len(matched) / row["total"], 4) if row["total"] else None,
+                "isrc": len(cache["isrc"]),
+                "invalid": invalid,
+                "size_bytes": size,
+                "modified": modified,
+            })
+        total = sum(row["total"] for row in providers)
+        matched = sum(row["matched"] for row in providers)
+        tracks = len(matched_by)
+        return {
+            "providers": providers,
+            "totals": {
+                "total": total,
+                "matched": matched,
+                "unmatched": sum(row["unmatched"] for row in providers),
+                "manual": sum(row["manual"] for row in providers),
+                "isrc": sum(row["isrc"] for row in providers),
+                "invalid": sum(row["invalid"] for row in providers),
+                "size_bytes": sum(row["size_bytes"] for row in providers),
+                "match_rate": round(matched / total, 4) if total else None,
+            },
+            "coverage": {
+                "tracks": tracks,
+                "shared": sum(1 for ids in matched_by.values() if len(ids) > 1),
+                "everywhere": sum(1 for ids in matched_by.values()
+                                  if len(providers) > 1 and len(ids) == len(providers)),
+                "single": sum(1 for ids in matched_by.values() if len(ids) == 1),
+            },
+        }
+
     def entries(self, provider_id, *, query="", kind="all", offset=0, limit=50):
         """One page of `{total, entries}` for a provider, filtered and searched.
 

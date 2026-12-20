@@ -350,6 +350,22 @@ def test_providers_lists_only_services_with_a_cache_on_disk(tmp_path, monkeypatc
     }
 
 
+def test_stats_summarise_quality_size_and_cross_provider_coverage(tmp_path, monkeypatch):
+    store, _path = _store(tmp_path, monkeypatch, _ROWS, manual=["sunrise|beacon"])
+    other = tmp_path / "tidal_cache.json"
+    other.write_text(json.dumps({
+        "matching_version": MATCHING_CACHE_VERSION, "isrc": {"US1": "9"},
+        "search": {"midnight|aurora": "5", "solo|echo": "6"}, "manual": [],
+    }), encoding="utf-8")
+    monkeypatch.setenv("TIDAL_CACHE_FILE", str(other))
+    stats = store.stats()
+    rows = {row["id"]: row for row in stats["providers"]}
+    assert rows["deezer"]["matched"] == 2 and rows["deezer"]["match_rate"] == 0.5
+    assert rows["tidal"]["isrc"] == 1 and rows["tidal"]["size_bytes"] > 0
+    assert stats["totals"]["total"] == 6 and stats["totals"]["matched"] == 4
+    assert stats["coverage"] == {"tracks": 3, "shared": 1, "everywhere": 1, "single": 2}
+
+
 def test_entries_splits_the_key_and_links_the_resolved_id(tmp_path, monkeypatch):
     store, _path = _store(tmp_path, monkeypatch, {"midnight|aurora": "111"})
     row = store.entries("deezer")["entries"][0]
