@@ -368,6 +368,19 @@ def test_stats_summarise_quality_size_and_cross_provider_coverage(tmp_path, monk
     assert stats["coverage"] == {"tracks": 3, "shared": 1, "everywhere": 1, "single": 2}
 
 
+def test_stats_list_an_isrc_only_cache_such_as_apple_music(tmp_path, monkeypatch):
+    store, _path = _store(tmp_path, monkeypatch, {"midnight|aurora": "111"})
+    apple = tmp_path / "apple_cache.json"
+    apple.write_text(json.dumps({
+        "matching_version": MATCHING_CACHE_VERSION,
+        "isrc": {"US1": [{"id": "1"}], "US2": []}, "search": {}, "manual": [],
+    }), encoding="utf-8")
+    monkeypatch.setenv("APPLE_CACHE_FILE", str(apple))
+    rows = {row["id"]: row for row in store.stats()["providers"]}
+    assert set(rows) == {"deezer", "apple"}
+    assert rows["apple"]["total"] == 0 and rows["apple"]["isrc"] == 2 and rows["apple"]["match_rate"] is None
+
+
 def test_entries_splits_the_key_and_links_the_resolved_id(tmp_path, monkeypatch):
     store, _path = _store(tmp_path, monkeypatch, {"midnight|aurora": "111"})
     row = store.entries("deezer")["entries"][0]
