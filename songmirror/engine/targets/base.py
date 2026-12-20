@@ -1071,6 +1071,7 @@ def mirror_pair(target, sp_tracks, sp_playlist, tgt_playlist, cache, songs, *, e
     covered_by_queued = {}  # str(target id) -> original-matched tracks relying on a queued add
     stopped_early = False
     deferred = 0
+    resolution = Counter()
     for i, track in enumerate(to_add, 1):
         if should_continue and should_continue() != "run":
             stopped_early = True  # Pause/Stop — defer the rest; keep the pass "not clean" below
@@ -1081,6 +1082,7 @@ def mirror_pair(target, sp_tracks, sp_playlist, tgt_playlist, cache, songs, *, e
         if not tid:
             tid = links.get(track.get("id"))
             method = "link" if tid else None
+        origin = method
         try:
             manual_resolver = getattr(target, "manual_resolution", None)
             manual = manual_resolver(track, cache) if manual_resolver else None
@@ -1094,6 +1096,7 @@ def mirror_pair(target, sp_tracks, sp_playlist, tgt_playlist, cache, songs, *, e
                 )
                 if not manual_already_present:
                     tid, method = manual
+                    origin = "manual"
             elif tid:
                 validator = getattr(target, "validate_link", None)
                 if validator:
@@ -1109,7 +1112,11 @@ def mirror_pair(target, sp_tracks, sp_playlist, tgt_playlist, cache, songs, *, e
                     or not str(track.get("name") or "").strip()
                 )
                 if not is_unusable:
+                    # Negative entries count as hits too: a remembered miss
+                    # spares the search just as a remembered match does.
+                    cached = track_key(track.get("name", ""), " ".join(track.get("artists") or [])) in (cache.get("search") or {})
                     tid, method = target.resolve(track, cache)
+                    origin = "isrc" if method == "isrc" else "cache" if cached else "search"
                     if tid and membership_only(tid) and str(tid) not in present:
                         tid, method = None, None
                     if not tid and match_originals and track.get("id"):
@@ -1119,6 +1126,7 @@ def mirror_pair(target, sp_tracks, sp_playlist, tgt_playlist, cache, songs, *, e
                         )
                         if orig_tid:
                             tid, method = orig_tid, "original"
+                            origin = "original"
         except TargetAuthError:
             raise
         except TargetTransientError as e:
@@ -1141,7 +1149,10 @@ def mirror_pair(target, sp_tracks, sp_playlist, tgt_playlist, cache, songs, *, e
             log_note(f"  ...resolved {i}/{len(to_add)}", tag=tag)
         if not tid:
             not_found.append(track)
+            if origin in ("cache", "search"):
+                resolution[f"{origin}_miss"] += 1
             continue
+        resolution[origin] += 1
         existing = entries_by_id.get(str(tid), [])
         is_trusted = method == "original" or (track.get("id"), str(tid)) in trusted
         if existing and not is_trusted and not any(recording_metadata_compatible(track, entry) for entry in existing):
@@ -1444,10 +1455,15 @@ def mirror_pair(target, sp_tracks, sp_playlist, tgt_playlist, cache, songs, *, e
         len(additions), len(executed_removals), len(not_found), len(held), deferred,
         originals=originals_added,
     )
+    elapsed = time.monotonic() - started
+    stats = {
+        "tracks": len(sp_tracks), "already_synced": len(sp_tracks) - len(to_add),
+        "to_resolve": len(to_add), "seconds": round(elapsed, 2), **resolution,
+    }
     log_summary(
-        f"{name}: {counts}  {paint('in ' + fmt_secs(time.monotonic() - started), 'grey')}"
+        f"{name}: {counts}  {paint('in ' + fmt_secs(elapsed), 'grey')}"
         + (paint(f"  via {via}", "grey") if via else ""),
-        tag=tag,
+        tag=tag, data={"pair": name, "stats": stats},
     )
     change_diagnostics = []
     if delisted:
@@ -1479,6 +1495,7 @@ def mirror_pair(target, sp_tracks, sp_playlist, tgt_playlist, cache, songs, *, e
         "removals_skipped": removals_skipped, "held_removals": held_back,
         "change_diagnostics": change_diagnostics,
         "target_count": len(tgt_tracks) + len(additions) - len(executed_removals),
+        "stats": stats,
     }
 
 

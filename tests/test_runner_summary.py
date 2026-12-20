@@ -2876,3 +2876,54 @@ def test_nway_warns_that_match_originals_is_ignored(monkeypatch, capsys):
     runner.run_pass(_opts(sync_mode="nway", match_originals=True))
 
     assert "ignored for this N-way sync" in capsys.readouterr().out
+
+
+def test_mirror_pair_reports_how_each_track_was_resolved(tmp_path):
+    from songmirror.engine import archive
+    from songmirror.engine.matching import track_key
+    from songmirror.engine.targets.base import mirror_pair
+
+    songs = archive.connect(str(tmp_path / "s.db"))
+
+    class FakeTarget:
+        name, tag, source = "YouTube Music", "yt", "ytmusic"
+        cache_file = str(tmp_path / "c.json")
+
+        def playlist_tracks(self, pl):
+            return []
+
+        def track_id(self, t):
+            return t.get("videoId")
+
+        def expected_ids(self, tracks, links, cache):
+            return {}
+
+        def prefetch(self, tracks, cache):
+            pass
+
+        def resolve(self, track, cache):
+            key = track_key(track["name"], " ".join(track["artists"]))
+            if key not in cache["search"]:
+                cache["search"][key] = None if track["name"] == "Lost" else f"vid_{track['name']}"
+            found = cache["search"][key]
+            return found, "search"
+
+        def add(self, pl, ids):
+            pass
+
+        def remove(self, pl, t):
+            pass
+
+    cache = {"search": {track_key("Cached", "Artist"): "vid_Cached"}}
+    src = [
+        {"id": f"s{i}", "name": name, "artists": ["Artist"], "added_at": f"2020-01-0{i}"}
+        for i, name in enumerate(["Cached", "Fresh", "Lost"], 1)
+    ]
+    res = mirror_pair(FakeTarget(), src, {"name": "Mix"}, {"id": "p1"}, cache, songs,
+                      execute=True, max_removals=25, max_adds=200,
+                      source_key="apple", source_name="Apple Music", name="Mix")
+    stats = res["stats"]
+    assert (stats["tracks"], stats["to_resolve"], stats["already_synced"]) == (3, 3, 0)
+    assert (stats["cache"], stats["search"], stats["search_miss"]) == (1, 1, 1)
+    assert stats["seconds"] >= 0
+    songs.close()

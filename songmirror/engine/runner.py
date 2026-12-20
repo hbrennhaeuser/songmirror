@@ -119,8 +119,17 @@ def _collect_failure(counts, dest, playlist, exc):
         dest.append({"playlist": playlist, "error": str(exc) or repr(exc)})
 
 
+def _collect_stats(agg, result):
+    """Add one pair's resolution counters into its target's running totals."""
+    totals = agg.setdefault("stats", {})
+    for key, value in (result.get("stats") or {}).items():
+        totals[key] = round(totals.get(key, 0) + value, 2)
+
+
 def _summary_entry(name, agg):
     entry = {"name": name}
+    if agg.get("stats"):
+        entry["stats"] = agg["stats"]
     for k in _SUMMARY_KEYS:
         entry[k] = agg.get(k, 0)
     entry["held_removals"] = agg.get("held_removals", [])
@@ -449,6 +458,7 @@ def _run_merge(opts, sp, should_continue=None):
         "removals_skipped", "chronology_replayed",
     ):
         agg[key] += result.get(key, 0)
+    _collect_stats(agg, result)
     _collect_held(agg["held_removals"], result.get("held_removals", []))
     _collect_diagnostics(agg["change_diagnostics"], result.get("change_diagnostics", []))
     per_target = _summary_entry(destination.name, agg)
@@ -676,6 +686,7 @@ def run_target(target, selected, get_source_tracks, songs, opts, links=None, sou
                 for k in ("added", "removed", "missing", "held", "deferred",
                           "removals_skipped", "chronology_replayed"):
                     agg[k] += res.get(k, 0)
+                _collect_stats(agg, res)
                 agg["uncertain_matches"] += res.get("uncertain_matches", 0)
                 _collect_held(agg["held_removals"], res.get("held_removals", []))
                 _collect_diagnostics(
@@ -778,6 +789,7 @@ def run_target(target, selected, get_source_tracks, songs, opts, links=None, sou
                             "removals_skipped", "chronology_replayed",
                         ):
                             agg[key] += result.get(key, 0)
+                        _collect_stats(agg, result)
                         agg["uncertain_matches"] += result.get("uncertain_matches", 0)
                         _collect_held(agg["held_removals"], result.get("held_removals", []))
                         _collect_diagnostics(
@@ -1213,7 +1225,8 @@ def run_pass(opts, should_continue=None):
             notes.append(f"{agg['skipped']} unchanged")
         tail = f"  across {agg['pairs']} playlist(s)" + (f" ({', '.join(notes)})" if notes else "")
         log_summary(f"{target.name:<14} {fmt_counts(agg['added'], agg['removed'], agg['missing'], agg['held'])}"
-                    + paint(tail, "grey"), indent="  ")
+                    + paint(tail, "grey"), indent="  ",
+                    data={"target": target.name, "stats": agg.get("stats")})
 
     if errors:
         error = errors[0][1]

@@ -167,9 +167,9 @@ def log_download(msg, *, tag=None, indent="   "):
     _emit("download", msg, tag)
 
 
-def log_summary(msg, *, tag=None, indent=" "):
+def log_summary(msg, *, tag=None, indent=" ", data=None):
     log_event("=", paint(msg, "bold"), "bold", indent=indent, tag=tag)
-    _emit("summary", msg, tag)
+    _emit("summary", msg, tag, data)
 
 
 def fmt_counts(added, removed, missing=0, held=0, deferred=0, originals=0):
