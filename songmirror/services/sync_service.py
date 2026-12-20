@@ -57,6 +57,7 @@ class SyncService:
         self._progress = {}            # tag -> where the running pass is for that service
         self._progress_lock = threading.Lock()  # written by engine worker threads
         self._last = {}                # job_id -> last summary
+        self._last_synced = {}         # job_id -> start time of its last completed executing pass
         self._last_any = None          # most recent finished summary (any job), for the dashboard
         self._next_run = {}            # job_id -> epoch seconds of its next scheduled pass
         self._schedulers = {}          # job_id -> asyncio.Task
@@ -152,6 +153,8 @@ class SyncService:
                         job.destination.playlist_id = str(created_destination_id)
                         self._syncs.upsert(job)
                     self._last[job_id] = self._last_any = summary
+                    if execute and summary.get("ok") and not summary.get("interrupted"):
+                        self._last_synced[job_id] = started_at
                     if summary.get("interrupted"):
                         self._interrupted[job_id] = "paused" if summary["interrupted"] == "pause" else "stopped"
                         end = self._emit("note", f"{job.name}: pass {self._interrupted[job_id]}", "sync")
@@ -351,6 +354,7 @@ class SyncService:
             "pending": self._control if (self._running_job == job.id and self._control != "run") else None,
             "next_run_at": self._next_run.get(job.id),
             "last": self._last.get(job.id),
+            "last_synced_at": self._last_synced.get(job.id),
             "progress": self._progress_snapshot() if self._running_job == job.id else [],
         }
         if job.mode == "merge":

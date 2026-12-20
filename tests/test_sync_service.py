@@ -186,6 +186,9 @@ def test_running_job_reports_progress_and_clears_it(monkeypatch, tmp_path):
         await task
         job, = svc.status()["jobs"]
         assert job["progress"] == []
+        assert job["last_synced_at"] is None  # a dry run is not a sync
+        await svc.run_job(jid, True)
+        assert svc.status()["jobs"][0]["last_synced_at"] is not None
 
     asyncio.run(scenario())
 
