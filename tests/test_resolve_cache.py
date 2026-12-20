@@ -1,6 +1,7 @@
 """Resolve-cache provenance, the editable store, and its HTTP surface."""
 
 import json
+import time
 from pathlib import Path
 
 import pytest
@@ -8,6 +9,7 @@ from fastapi.testclient import TestClient
 
 from songmirror.engine.runner import MATCHING_CACHE_VERSION, load_cache, save_cache
 from songmirror.engine.targets.tidal import TidalTarget
+from songmirror.services.activity_history import SyncLog
 from songmirror.services.resolve_cache import (
     ResolveCacheBusy, ResolveCacheError, ResolveCacheStore,
 )
@@ -477,6 +479,36 @@ def test_invalid_manual_input_returns_422_and_preserves_previous_choice(tmp_path
     assert response.status_code == 422
     assert "Paste" in response.json()["detail"]
     assert open(path, "rb").read() == before
+
+
+def test_statistics_endpoint_combines_library_runs_and_cache(tmp_path, monkeypatch):
+    from songmirror.engine import archive
+    from songmirror.engine.config import song_archive_path
+
+    store, _path = _store(tmp_path, monkeypatch, _ROWS)
+    settings = SettingsStore(dir=tmp_path)
+    songs = archive.connect(str(song_archive_path(settings.data_dir)))
+    archive.upsert_many(songs, "deezer", [
+        {"id": "1", "name": "A", "artists": ["X"], "isrc": "US1"},
+        {"id": "2", "name": "B", "artists": ["X"]},
+    ])
+    songs.close()
+    app = create_app(settings=settings, resolve_cache=store)
+    with TestClient(app) as client:
+        history = app.state.activity_history
+        now = time.time()
+        history.save("Job", now - 60, "finished", True, SyncLog())
+        history.save("Job", now - 30, "issues", False, SyncLog())
+        body = client.get("/api/statistics").json()
+    general = body["general"]
+    assert general["library"] == {"songs": 2, "with_isrc": 1, "services": 1}
+    assert general["cache"]["total"] == 4
+    assert general["syncs"] == {"total": 0, "enabled": 0}
+    assert general["runs"]["total"] == 2 and general["runs"]["previews"] == 1
+    assert general["runs"]["by_status"] == {"finished": 1, "issues": 1}
+    assert general["runs"]["last_status"] == "issues"
+    deezer, = body["providers"]
+    assert deezer["library"]["songs"] == 2 and deezer["match_rate"] == 0.5
 
 
 def test_legacy_invalid_manual_reference_is_visible_with_no_broken_link(tmp_path, monkeypatch):

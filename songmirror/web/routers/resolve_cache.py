@@ -31,11 +31,6 @@ def list_providers(request: Request):
     return _store(request).providers()
 
 
-@router.get("/api/resolve-cache-stats")
-def cache_stats(request: Request):
-    return _store(request).stats()
-
-
 @router.get("/api/resolve-cache/{provider_id}")
 def list_entries(
     provider_id: str,

@@ -19,6 +19,7 @@ from ..services.account_profiles import AccountProfileStore
 from ..services.events import EventBus
 from ..services.folders import FolderBrowser
 from ..services.imports import ImportService
+from ..services.statistics import StatisticsService
 from ..services.playlist_backups import PlaylistBackupService, PlaylistBackupStore
 from ..services.playlists import LinkStore
 from ..services.resolve_cache import ResolveCacheStore
@@ -35,8 +36,8 @@ from .security import RequestSecurity
 from .routers import (
     accounts, events, folders, imports as imports_router,
     playlist_backups as playlist_backups_router, playlists,
-    resolve_cache as resolve_cache_router, settings as settings_router, sync,
-    syncs as syncs_router,
+    resolve_cache as resolve_cache_router, settings as settings_router,
+    statistics as statistics_router, sync, syncs as syncs_router,
     transfers as transfers_router,
 )
 
@@ -131,6 +132,7 @@ def create_app(settings=None, bus=None, sync_service=None, links=None, transfers
     app.state.links = links
     app.state.transfers = transfers
     app.state.resolve_cache = resolve_cache
+    app.state.statistics = StatisticsService(settings, resolve_cache, syncs, activity_history, account_profiles)
     app.state.playlist_backups = playlist_backups
     app.state.imports = imports
 
@@ -145,6 +147,7 @@ def create_app(settings=None, bus=None, sync_service=None, links=None, transfers
     app.include_router(playlist_backups_router.router)
     app.include_router(transfers_router.router)
     app.include_router(resolve_cache_router.router)
+    app.include_router(statistics_router.router)
     app.include_router(imports_router.router)
 
     @app.get("/health")

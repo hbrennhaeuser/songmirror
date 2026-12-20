@@ -202,6 +202,35 @@ class ActivityHistory:
                 run["status"] = "issues"
         return run
 
+    def stats(self):
+        """Counts over the retained runs, for the statistics page."""
+        cutoff = self._cutoff()
+        with closing(self._connect()) as db:
+            by_status, previews = {}, 0
+            for row in db.execute(
+                "SELECT status, execute, COUNT(*) AS n FROM sync_runs WHERE started_at >= ? GROUP BY status, execute",
+                (cutoff,),
+            ):
+                by_status[row["status"]] = by_status.get(row["status"], 0) + row["n"]
+                if not row["execute"]:
+                    previews += row["n"]
+            last = db.execute(
+                "SELECT started_at, status FROM sync_runs WHERE started_at >= ? ORDER BY started_at DESC LIMIT 1",
+                (cutoff,),
+            ).fetchone()
+            week = db.execute(
+                "SELECT COUNT(*) FROM sync_runs WHERE started_at >= ?",
+                (max(cutoff, time.time() - 7 * 86400),),
+            ).fetchone()[0]
+        return {
+            "total": sum(by_status.values()),
+            "by_status": by_status,
+            "previews": previews,
+            "last_at": last["started_at"] if last else None,
+            "last_status": last["status"] if last else None,
+            "last_7_days": week,
+        }
+
     def verification_needed(self, account_id, captured_at):
         # A read or an unrelated successful write can coexist with a challenge.
         # Treat a fresh browser capture as the recovery signal.
