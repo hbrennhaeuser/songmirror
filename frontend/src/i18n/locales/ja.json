@@ -1604,5 +1604,11 @@
   "{{count, number}} searched": "検索済み{{count, number}}件",
   "{{count, number}} service": "{{count, number}} サービス",
   "{{count, number}} service_other": "{{count, number}} サービス",
-  "{{count, number}} service_one": "{{count, number}} サービス"
+  "{{count, number}} service_one": "{{count, number}} サービス",
+  "Adding songs: {{count, number}}": "曲を追加中: {{count, number}}",
+  "Playlist {{current, number}} of {{total, number}}": "プレイリスト {{current, number}}/{{total, number}}",
+  "Reading playlists": "プレイリストを読み込み中",
+  "Removing {{current, number}} of {{total, number}}": "削除中 {{current, number}}/{{total, number}}",
+  "Resolving {{current, number}} of {{total, number}}": "照合中 {{current, number}}/{{total, number}}",
+  "Starting": "開始中"
 }

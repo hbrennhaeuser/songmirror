@@ -254,6 +254,19 @@ export interface AggregatePassSummary {
 
 /** One entry of GET /api/sync/status's `jobs` array — this job's own
  * schedule/run state, alongside its most recent pass. */
+/** Where a running pass is for one service, from GET /api/sync/status. */
+export interface SyncProgress {
+  /** The service's activity tag, as on feed events. */
+  tag: string
+  playlist?: string
+  playlist_index?: number
+  playlist_total?: number
+  /** Absent until the first stage of a playlist is reported. */
+  stage?: 'reading' | 'resolving' | 'adding' | 'removing'
+  current?: number | null
+  total?: number | null
+}
+
 export interface SyncJobStatus {
   id: string
   name: string
@@ -267,6 +280,8 @@ export interface SyncJobStatus {
   /** While running, a pause/stop requested but not yet in effect (it halts at the
    * next checkpoint) — drives the "Pausing…" / "Stopping…" label. */
   pending: 'pause' | 'stop' | null
+  /** One entry per service being synced while the job runs; empty otherwise. */
+  progress: SyncProgress[]
   next_run_at: number | null
   last: PassSummary | null
   sync_mode?: SyncMode

@@ -1640,5 +1640,11 @@
   "{{count, number}} service": "{{count, number}} servicio",
   "{{count, number}} service_one": "{{count, number}} servicio",
   "{{count, number}} service_many": "{{count, number}} servicios",
-  "{{count, number}} service_other": "{{count, number}} servicios"
+  "{{count, number}} service_other": "{{count, number}} servicios",
+  "Adding songs: {{count, number}}": "Añadiendo canciones: {{count, number}}",
+  "Playlist {{current, number}} of {{total, number}}": "Lista {{current, number}} de {{total, number}}",
+  "Reading playlists": "Leyendo listas de reproducción",
+  "Removing {{current, number}} of {{total, number}}": "Eliminando {{current, number}} de {{total, number}}",
+  "Resolving {{current, number}} of {{total, number}}": "Buscando coincidencia {{current, number}} de {{total, number}}",
+  "Starting": "Iniciando"
 }

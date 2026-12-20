@@ -1604,5 +1604,11 @@
   "{{count, number}} searched": "{{count, number}} đã tìm",
   "{{count, number}} service": "{{count, number}} dịch vụ",
   "{{count, number}} service_one": "{{count, number}} dịch vụ",
-  "{{count, number}} service_other": "{{count, number}} dịch vụ"
+  "{{count, number}} service_other": "{{count, number}} dịch vụ",
+  "Adding songs: {{count, number}}": "Đang thêm bài hát: {{count, number}}",
+  "Playlist {{current, number}} of {{total, number}}": "Danh sách phát {{current, number}}/{{total, number}}",
+  "Reading playlists": "Đang đọc danh sách phát",
+  "Removing {{current, number}} of {{total, number}}": "Đang xóa {{current, number}}/{{total, number}}",
+  "Resolving {{current, number}} of {{total, number}}": "Đang đối chiếu {{current, number}}/{{total, number}}",
+  "Starting": "Đang bắt đầu"
 }

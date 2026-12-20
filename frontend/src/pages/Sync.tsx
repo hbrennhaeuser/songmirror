@@ -80,6 +80,7 @@ export default function Sync() {
               queued={status?.jobs.find((j) => j.id === job.id)?.queued ?? false}
               paused={status?.jobs.find((j) => j.id === job.id)?.paused ?? false}
               pending={status?.jobs.find((j) => j.id === job.id)?.pending ?? null}
+              progress={status?.jobs.find((j) => j.id === job.id)?.progress ?? []}
               onEdit={() => openEdit(job)}
               onChanged={refreshAll}
             />

@@ -1604,5 +1604,11 @@
   "{{count, number}} searched": "{{count, number}} arandı",
   "{{count, number}} service": "{{count, number}} hizmet",
   "{{count, number}} service_one": "{{count, number}} hizmet",
-  "{{count, number}} service_other": "{{count, number}} hizmet"
+  "{{count, number}} service_other": "{{count, number}} hizmet",
+  "Adding songs: {{count, number}}": "Şarkılar ekleniyor: {{count, number}}",
+  "Playlist {{current, number}} of {{total, number}}": "Çalma listesi {{current, number}} / {{total, number}}",
+  "Reading playlists": "Çalma listeleri okunuyor",
+  "Removing {{current, number}} of {{total, number}}": "Kaldırılıyor {{current, number}} / {{total, number}}",
+  "Resolving {{current, number}} of {{total, number}}": "Eşleştiriliyor {{current, number}} / {{total, number}}",
+  "Starting": "Başlatılıyor"
 }

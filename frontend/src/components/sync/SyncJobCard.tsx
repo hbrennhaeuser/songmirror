@@ -10,8 +10,9 @@ import { Toggle } from '@/components/ui/Toggle'
 import { cn } from '@/lib/cn'
 import { describeInterval } from '@/lib/format'
 import { buildSyncSummaryRows } from '@/lib/syncSummary'
-import type { Account, SyncJob } from '@/types'
+import type { Account, SyncJob, SyncProgress } from '@/types'
 
+import { RunProgress } from './RunProgress'
 import { SyncControls } from './SyncControls'
 import { SyncRunButtons } from './SyncRunButtons'
 
@@ -32,6 +33,8 @@ interface Props {
   paused: boolean
   /** While running, a pause/stop requested but not yet in effect ("Pausing…"). */
   pending: 'pause' | 'stop' | null
+  /** Where the running pass is per service, per `jobs[].progress`. */
+  progress: SyncProgress[]
   onEdit: () => void
   onChanged: () => void
 }
@@ -42,7 +45,7 @@ interface Props {
  * (matching AccountCard's pattern) — the wizard (via Edit) is the only
  * place the job's actual config fields are changed; this card is for
  * at-a-glance management. */
-export function SyncJobCard({ job, peers, running, queued, paused, pending, onEdit, onChanged }: Props) {
+export function SyncJobCard({ job, peers, running, queued, paused, pending, progress, onEdit, onChanged }: Props) {
   useTranslation()
   const [togglingEnabled, setTogglingEnabled] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -110,6 +113,7 @@ export function SyncJobCard({ job, peers, running, queued, paused, pending, onEd
               </span>
             )}
           </div>
+          {running && <RunProgress progress={progress} className="mt-2" />}
           <p className="mt-1 text-[13px] leading-relaxed text-text-2">{summary}</p>
           <p className="mt-1.5 font-mono text-[10.5px] tracking-wide text-text-3">
             {job.enabled ? t("every {{describeInterval}}", { describeInterval: describeInterval(job.interval) }) : t("manual only")}

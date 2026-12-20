@@ -1640,5 +1640,11 @@
   "{{count, number}} service": "{{count, number}} service",
   "{{count, number}} service_one": "{{count, number}} service",
   "{{count, number}} service_many": "{{count, number}} services",
-  "{{count, number}} service_other": "{{count, number}} services"
+  "{{count, number}} service_other": "{{count, number}} services",
+  "Adding songs: {{count, number}}": "Ajout de morceaux : {{count, number}}",
+  "Playlist {{current, number}} of {{total, number}}": "Playlist {{current, number}} sur {{total, number}}",
+  "Reading playlists": "Lecture des playlists",
+  "Removing {{current, number}} of {{total, number}}": "Suppression de {{current, number}} sur {{total, number}}",
+  "Resolving {{current, number}} of {{total, number}}": "Recherche de {{current, number}} sur {{total, number}}",
+  "Starting": "Démarrage"
 }

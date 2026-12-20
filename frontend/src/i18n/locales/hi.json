@@ -1604,5 +1604,11 @@
   "{{count, number}} searched": "{{count, number}} खोजे गए",
   "{{count, number}} service": "{{count, number}} सेवा",
   "{{count, number}} service_one": "{{count, number}} सेवा",
-  "{{count, number}} service_other": "{{count, number}} सेवाएँ"
+  "{{count, number}} service_other": "{{count, number}} सेवाएँ",
+  "Adding songs: {{count, number}}": "गाने जोड़े जा रहे हैं: {{count, number}}",
+  "Playlist {{current, number}} of {{total, number}}": "प्लेलिस्ट {{current, number}} / {{total, number}}",
+  "Reading playlists": "प्लेलिस्ट पढ़ी जा रही हैं",
+  "Removing {{current, number}} of {{total, number}}": "हटाया जा रहा है {{current, number}} / {{total, number}}",
+  "Resolving {{current, number}} of {{total, number}}": "मिलान हो रहा है {{current, number}} / {{total, number}}",
+  "Starting": "शुरू हो रहा है"
 }

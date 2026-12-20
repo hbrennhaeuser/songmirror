@@ -1748,5 +1748,11 @@
   "{{count, number}} service_two": "{{count, number}} خدمتان",
   "{{count, number}} service_few": "{{count, number}} خدمات",
   "{{count, number}} service_many": "{{count, number}} خدمة",
-  "{{count, number}} service_other": "{{count, number}} خدمة"
+  "{{count, number}} service_other": "{{count, number}} خدمة",
+  "Adding songs: {{count, number}}": "إضافة الأغاني: {{count, number}}",
+  "Playlist {{current, number}} of {{total, number}}": "قائمة التشغيل {{current, number}} من {{total, number}}",
+  "Reading playlists": "قراءة قوائم التشغيل",
+  "Removing {{current, number}} of {{total, number}}": "إزالة {{current, number}} من {{total, number}}",
+  "Resolving {{current, number}} of {{total, number}}": "مطابقة {{current, number}} من {{total, number}}",
+  "Starting": "جارٍ البدء"
 }

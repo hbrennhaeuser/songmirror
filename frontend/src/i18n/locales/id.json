@@ -1604,5 +1604,11 @@
   "{{count, number}} searched": "{{count, number}} dicari",
   "{{count, number}} service": "{{count, number}} layanan",
   "{{count, number}} service_other": "{{count, number}} layanan",
-  "{{count, number}} service_one": "{{count, number}} layanan"
+  "{{count, number}} service_one": "{{count, number}} layanan",
+  "Adding songs: {{count, number}}": "Menambahkan lagu: {{count, number}}",
+  "Playlist {{current, number}} of {{total, number}}": "Playlist {{current, number}} dari {{total, number}}",
+  "Reading playlists": "Membaca playlist",
+  "Removing {{current, number}} of {{total, number}}": "Menghapus {{current, number}} dari {{total, number}}",
+  "Resolving {{current, number}} of {{total, number}}": "Mencocokkan {{current, number}} dari {{total, number}}",
+  "Starting": "Memulai"
 }

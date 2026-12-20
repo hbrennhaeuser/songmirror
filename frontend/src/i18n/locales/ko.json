@@ -1604,5 +1604,11 @@
   "{{count, number}} searched": "검색됨 {{count, number}}개",
   "{{count, number}} service": "서비스 {{count, number}}개",
   "{{count, number}} service_other": "서비스 {{count, number}}개",
-  "{{count, number}} service_one": "서비스 {{count, number}}개"
+  "{{count, number}} service_one": "서비스 {{count, number}}개",
+  "Adding songs: {{count, number}}": "곡 추가 중: {{count, number}}",
+  "Playlist {{current, number}} of {{total, number}}": "플레이리스트 {{current, number}}/{{total, number}}",
+  "Reading playlists": "플레이리스트 읽는 중",
+  "Removing {{current, number}} of {{total, number}}": "제거 중 {{current, number}}/{{total, number}}",
+  "Resolving {{current, number}} of {{total, number}}": "매칭 중 {{current, number}}/{{total, number}}",
+  "Starting": "시작 중"
 }

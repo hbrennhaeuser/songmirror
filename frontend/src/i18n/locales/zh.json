@@ -1604,5 +1604,11 @@
   "{{count, number}} searched": "{{count, number}} 首已搜索",
   "{{count, number}} service": "{{count, number}} 个服务",
   "{{count, number}} service_other": "{{count, number}} 个服务",
-  "{{count, number}} service_one": "{{count, number}} 个服务"
+  "{{count, number}} service_one": "{{count, number}} 个服务",
+  "Adding songs: {{count, number}}": "正在添加歌曲：{{count, number}}",
+  "Playlist {{current, number}} of {{total, number}}": "播放列表 {{current, number}}/{{total, number}}",
+  "Reading playlists": "正在读取播放列表",
+  "Removing {{current, number}} of {{total, number}}": "正在移除 {{current, number}}/{{total, number}}",
+  "Resolving {{current, number}} of {{total, number}}": "正在匹配 {{current, number}}/{{total, number}}",
+  "Starting": "正在开始"
 }

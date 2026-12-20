@@ -2,6 +2,7 @@ import { t, useTranslation } from '@/i18n'
 import { Link } from 'react-router-dom'
 import { LuArrowRight } from 'react-icons/lu'
 
+import { RunProgress } from '@/components/sync/RunProgress'
 import { SyncControls } from '@/components/sync/SyncControls'
 import { SyncRunButtons } from '@/components/sync/SyncRunButtons'
 import { formatClockTime } from '@/lib/format'
@@ -79,6 +80,7 @@ export function SyncsPanel({
                     )}
                   </div>
                   <p className="mt-0.5 truncate text-xs text-text-3">{summary}</p>
+                  {running && <RunProgress progress={jobStatus?.progress ?? []} className="mt-1.5" />}
                   <p className="mt-0.5 font-mono text-[10px] tracking-wide text-text-3">{t("Next run: {{nextRunText}}", { nextRunText: nextRunText(job, status) })}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">

@@ -1604,5 +1604,11 @@
   "{{count, number}} searched": "{{count, number}}টি খোঁজা হয়েছে",
   "{{count, number}} service": "{{count, number}}টি সার্ভিস",
   "{{count, number}} service_one": "{{count, number}}টি সার্ভিস",
-  "{{count, number}} service_other": "{{count, number}}টি সার্ভিস"
+  "{{count, number}} service_other": "{{count, number}}টি সার্ভিস",
+  "Adding songs: {{count, number}}": "গান যোগ করা হচ্ছে: {{count, number}}",
+  "Playlist {{current, number}} of {{total, number}}": "প্লেলিস্ট {{current, number}} / {{total, number}}",
+  "Reading playlists": "প্লেলিস্ট পড়া হচ্ছে",
+  "Removing {{current, number}} of {{total, number}}": "সরানো হচ্ছে {{current, number}} / {{total, number}}",
+  "Resolving {{current, number}} of {{total, number}}": "মিলানো হচ্ছে {{current, number}} / {{total, number}}",
+  "Starting": "শুরু হচ্ছে"
 }
