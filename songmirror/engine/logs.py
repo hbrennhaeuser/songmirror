@@ -51,6 +51,7 @@ class Event:
 
 _sink = None
 _capture = ContextVar("log_capture", default=None)
+_progress = ContextVar("log_progress", default=None)
 
 
 def set_sink(fn):
@@ -66,6 +67,29 @@ def capture_events(callback):
         yield
     finally:
         _capture.reset(token)
+
+
+@contextmanager
+def capture_progress(callback):
+    """Route `log_progress` calls made in this context (and threads that copy it)
+    to `callback`; outside it they are dropped."""
+    token = _progress.set(callback)
+    try:
+        yield
+    finally:
+        _progress.reset(token)
+
+
+def log_progress(stage, *, tag=None, current=None, total=None, label=""):
+    """Report where a pass is right now. Deliberately not a log event: it fires
+    per track, so it feeds a status read, never the activity feed or history."""
+    callback = _progress.get()
+    if callback is None:
+        return
+    try:
+        callback({"stage": stage, "tag": tag or "", "current": current, "total": total, "label": label})
+    except Exception:
+        pass  # a broken progress consumer must never break a sync
 
 
 def _emit(kind, message, tag, data=None):

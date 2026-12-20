@@ -19,7 +19,7 @@ from dotenv import load_dotenv
 from . import archive, spotify, spotify_cookie
 from .aggregation import AggregateSourceSnapshot, aggregate_source_tracks
 from .config import cache_file_path, spotify_write_backend
-from .logs import fmt_counts, fmt_secs, log, log_note, log_section, log_summary, log_warn, paint
+from .logs import fmt_counts, fmt_secs, log, log_note, log_progress, log_section, log_summary, log_warn, paint
 from .resolve_cache import MATCHING_CACHE_VERSION, load_cache, load_target_cache, save_cache
 from .targets import (
     TargetAuthError,
@@ -554,11 +554,12 @@ def run_target(target, selected, get_source_tracks, songs, opts, links=None, sou
         tgt_by_name = target.list_playlists() if needs_playlist_directory else {}
         target_links = [link for link in (links or []) if target.source in link.members]
         full_directories = {}
-        for sp_playlist in selected:
+        for position, sp_playlist in enumerate(selected, 1):
             if should_continue and should_continue() != "run":
                 break  # Stop/Pause requested — leave the rest for a re-run
             name = source.playlist_name(sp_playlist)
             source_id = source.playlist_id(sp_playlist)
+            log_progress("playlist", tag=target.tag, current=position, total=len(selected), label=name)
             linked = [link for link in target_links if src_key in link.members and (
                 str(link.members[src_key]) == str(source_id) if link.members[src_key] is not None
                 else link.name.strip().casefold() == name.strip().casefold()

@@ -16,6 +16,7 @@ through the EventBus.
 
 import asyncio
 import os
+import threading
 import time
 from dataclasses import asdict
 from contextlib import asynccontextmanager
@@ -53,6 +54,8 @@ class SyncService:
         self._running_log = None
         self._active = set()           # ids running-or-queued, to coalesce duplicate triggers
         self._stopping = False
+        self._progress = {}            # tag -> where the running pass is for that service
+        self._progress_lock = threading.Lock()  # written by engine worker threads
         self._last = {}                # job_id -> last summary
         self._last_any = None          # most recent finished summary (any job), for the dashboard
         self._next_run = {}            # job_id -> epoch seconds of its next scheduled pass
@@ -109,6 +112,7 @@ class SyncService:
                 self._running_job, self._running_mode = job_id, ("execute" if execute else "preview")
                 self._control = "run"
                 self._interrupted.pop(job_id, None)
+                self._clear_progress()
                 started_at = time.time()
                 run_log = SyncLog() if self._history is not None else None
                 if run_log is not None:
@@ -129,7 +133,8 @@ class SyncService:
                         start = self._emit("section", f"{job.name}: pass started ({'execute' if execute else 'dry run'})", "sync")
                     if run_log is not None:
                         run_log.append(start)
-                    with logs.capture_events(run_log.append if run_log is not None else None):
+                    with (logs.capture_events(run_log.append if run_log is not None else None),
+                          logs.capture_progress(self._record_progress)):
                         summary = await _run_pass_async(self._opts_for(job, execute),
                                                         should_continue=lambda: self._control)
                     summary = redact_data(summary)
@@ -172,6 +177,7 @@ class SyncService:
                         if run_log is not None:
                             await self._save_history(job.name, started_at, summary, execute, run_log)
                     finally:
+                        self._clear_progress()
                         self._running_log = None
                         self._running_job = self._running_mode = None
         finally:
@@ -190,6 +196,28 @@ class SyncService:
             await asyncio.to_thread(self._history.save, job, started_at, status, execute, run_log)
         except Exception as exc:
             self._emit("warn", f"Could not save sync history: {exc}", "sync")
+
+    def _record_progress(self, update):
+        """Called from engine worker threads: keep the latest position per service."""
+        with self._progress_lock:
+            entry = self._progress.setdefault(update["tag"], {})
+            label = redact_text(update["label"])
+            if update["stage"] == "playlist":
+                # A new playlist starts over; its first stage report fills the rest in.
+                entry.clear()
+                entry.update(playlist=label, playlist_index=update["current"],
+                             playlist_total=update["total"])
+            else:
+                entry.update(playlist=label, stage=update["stage"],
+                             current=update["current"], total=update["total"])
+
+    def _clear_progress(self):
+        with self._progress_lock:
+            self._progress.clear()
+
+    def _progress_snapshot(self):
+        with self._progress_lock:
+            return [{"tag": tag, **entry} for tag, entry in self._progress.items()]
 
     def active_history(self):
         current = self._running_log
@@ -323,6 +351,7 @@ class SyncService:
             "pending": self._control if (self._running_job == job.id and self._control != "run") else None,
             "next_run_at": self._next_run.get(job.id),
             "last": self._last.get(job.id),
+            "progress": self._progress_snapshot() if self._running_job == job.id else [],
         }
         if job.mode == "merge":
             status.update({

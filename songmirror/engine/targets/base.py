@@ -20,7 +20,7 @@ from ..resolve_cache import original_id, original_lookup, remember_original
 from ..track_references import normalize_track_reference
 from ..logs import (
     fmt_counts, fmt_secs, log_add, log_hold, log_miss, log_note, log_protected,
-    log_remove, log_repair, log_section, log_summary, log_warn, paint,
+    log_progress, log_remove, log_repair, log_section, log_summary, log_warn, paint,
 )
 from ..matching import (
     catalog_name, compute_diff, fuzzy_in, match_unresolved_removals,
@@ -998,6 +998,7 @@ def mirror_pair(target, sp_tracks, sp_playlist, tgt_playlist, cache, songs, *, e
     name = name or sp_playlist.get("name", "?")
     started = time.monotonic()
     sp_tracks = _enrich_hard_isrcs(songs, source_key, sp_tracks)
+    log_progress("reading", tag=tag, label=name)
     tgt_tracks = _resource_call(
         target, "resource_tracks", "playlist_tracks", tgt_playlist
     )
@@ -1145,6 +1146,7 @@ def mirror_pair(target, sp_tracks, sp_playlist, tgt_playlist, cache, songs, *, e
         except Exception as e:
             log_warn(f"resolve failed: {label}: {e!r}", tag=tag)
             tid, method = None, None
+        log_progress("resolving", tag=tag, current=i, total=len(to_add), label=name)
         if len(to_add) > 25 and i % 25 == 0:
             log_note(f"  ...resolved {i}/{len(to_add)}", tag=tag)
         if not tid:
@@ -1363,6 +1365,7 @@ def mirror_pair(target, sp_tracks, sp_playlist, tgt_playlist, cache, songs, *, e
                     songs, target.source, playlist_id
                 )
         if additions:
+            log_progress("adding", tag=tag, total=len(additions), label=name)
             if chronology_replay:
                 result = target.replay_chronology(tgt_playlist, chronology_replay)
             else:
@@ -1432,7 +1435,8 @@ def mirror_pair(target, sp_tracks, sp_playlist, tgt_playlist, cache, songs, *, e
                 {source_id: actual_id(target_id)
                  for source_id, target_id in new_links.items()},
             )
-        for track in removals:
+        for position, track in enumerate(removals, 1):
+            log_progress("removing", tag=tag, current=position, total=len(removals), label=name)
             outcome = _resource_call(target, "resource_remove", "remove", tgt_playlist, track)
             if outcome is not False:
                 applied_removals.append(track)

@@ -157,6 +157,39 @@ def test_run_job_coalesces(monkeypatch, tmp_path):
     assert calls == ["start", "end"]  # the overlapping duplicate trigger was coalesced
 
 
+def test_running_job_reports_progress_and_clears_it(monkeypatch, tmp_path):
+    async def scenario():
+        import songmirror.services.sync_service as m
+        from songmirror.engine.logs import log_progress
+
+        seen, release = asyncio.Event(), asyncio.Event()
+
+        async def held_pass(opts, should_continue=None):
+            log_progress("playlist", tag="yt", current=2, total=5, label="Mix")
+            log_progress("resolving", tag="yt", current=100, total=2000, label="Mix")
+            seen.set()
+            await release.wait()
+            return {"ok": True, "per_target": []}
+
+        monkeypatch.setattr(m, "_run_pass_async", held_pass)
+        bus = EventBus()
+        bus.bind_loop(asyncio.get_running_loop())
+        svc, jid = _svc(tmp_path, bus)
+        task = asyncio.create_task(svc.run_job(jid, False))
+        await seen.wait()
+        job, = svc.status()["jobs"]
+        assert job["progress"] == [{
+            "tag": "yt", "playlist": "Mix", "playlist_index": 2, "playlist_total": 5,
+            "stage": "resolving", "current": 100, "total": 2000,
+        }]
+        release.set()
+        await task
+        job, = svc.status()["jobs"]
+        assert job["progress"] == []
+
+    asyncio.run(scenario())
+
+
 def test_song_archive_open_failure_explains_storage_access(monkeypatch, tmp_path):
     from songmirror.services import sync_service
     from songmirror.services.activity_history import ActivityHistory
